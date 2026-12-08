@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Civil Launcher
+GenericName=Civil Folder Application Launcher
+Comment=Launch and run Civil Workspaces folders as interactive GTK4 applications
+Exec=civil-launcher %F
+Icon=civil-workspaces
+Terminal=false
+Categories=Utility;Development;
+StartupNotify=true
+MimeType=application/x-civil-app;inode/directory;

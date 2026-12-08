@@ -1,0 +1,1205 @@
+{
+  "actions": {
+    "move": [
+      {
+        "cond": {
+          "$not": {
+            "$get": "$session/game_won.bool"
+          }
+        },
+        "op": "if",
+        "then": [
+          {
+            "do": [
+              {
+                "cond": {
+                  "$eq": [
+                    {
+                      "$var": "tile"
+                    },
+                    "."
+                  ]
+                },
+                "else": [
+                  {
+                    "op": "set",
+                    "path": "$session/status.str",
+                    "value": "Bonk! That's a maze wall."
+                  }
+                ],
+                "op": "if",
+                "then": [
+                  {
+                    "op": "set",
+                    "path": "$session/{$session/level_dir.str}/mouse.x.u8",
+                    "value": {
+                      "$var": "nx"
+                    }
+                  },
+                  {
+                    "op": "set",
+                    "path": "$session/{$session/level_dir.str}/mouse.y.u8",
+                    "value": {
+                      "$var": "ny"
+                    }
+                  },
+                  {
+                    "op": "set",
+                    "path": "$session/steps.u32",
+                    "value": {
+                      "$add": [
+                        {
+                          "$get": "$session/steps.u32"
+                        },
+                        1
+                      ]
+                    }
+                  },
+                  {
+                    "op": "set",
+                    "path": "$session/status.str",
+                    "value": "Scampering through the maze..."
+                  },
+                  {
+                    "cond": {
+                      "$and": [
+                        {
+                          "$in": [
+                            {
+                              "$var": "pos"
+                            },
+                            {
+                              "$index": [
+                                {
+                                  "$var": "lvl"
+                                },
+                                "nuts"
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$not": {
+                            "$in": [
+                              {
+                                "$var": "pos"
+                              },
+                              {
+                                "$get": "$session/collected_nuts.list"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    "op": "if",
+                    "then": [
+                      {
+                        "op": "list_append_unique",
+                        "path": "$session/collected_nuts.list",
+                        "value": {
+                          "$var": "pos"
+                        }
+                      },
+                      {
+                        "op": "set",
+                        "path": "$session/score.u32",
+                        "value": {
+                          "$add": [
+                            {
+                              "$get": "$session/score.u32"
+                            },
+                            25
+                          ]
+                        }
+                      },
+                      {
+                        "op": "set",
+                        "path": "$session/status.str",
+                        "value": "Crunched a golden nut! (+25)"
+                      }
+                    ]
+                  },
+                  {
+                    "cond": {
+                      "$and": [
+                        {
+                          "$in": [
+                            {
+                              "$var": "pos"
+                            },
+                            {
+                              "$index": [
+                                {
+                                  "$var": "lvl"
+                                },
+                                "seeds"
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$not": {
+                            "$in": [
+                              {
+                                "$var": "pos"
+                              },
+                              {
+                                "$get": "$session/collected_seeds.list"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    "op": "if",
+                    "then": [
+                      {
+                        "op": "list_append_unique",
+                        "path": "$session/collected_seeds.list",
+                        "value": {
+                          "$var": "pos"
+                        }
+                      },
+                      {
+                        "op": "set",
+                        "path": "$session/score.u32",
+                        "value": {
+                          "$add": [
+                            {
+                              "$get": "$session/score.u32"
+                            },
+                            10
+                          ]
+                        }
+                      },
+                      {
+                        "op": "set",
+                        "path": "$session/status.str",
+                        "value": "Nibbled a tasty seed! (+10)"
+                      }
+                    ]
+                  },
+                  {
+                    "do": [
+                      {
+                        "cond": {
+                          "$eq": [
+                            {
+                              "$var": "pos"
+                            },
+                            {
+                              "$index": [
+                                {
+                                  "$var": "lvl"
+                                },
+                                "exit"
+                              ]
+                            }
+                          ]
+                        },
+                        "op": "if",
+                        "then": [
+                          {
+                            "cond": {
+                              "$eq": [
+                                {
+                                  "$var": "left"
+                                },
+                                0
+                              ]
+                            },
+                            "else": [
+                              {
+                                "op": "set",
+                                "path": "$session/status.str",
+                                "value": {
+                                  "$concat": [
+                                    "Exit locked! Collect ",
+                                    {
+                                      "$var": "left"
+                                    },
+                                    " more item(s) first."
+                                  ]
+                                }
+                              }
+                            ],
+                            "op": "if",
+                            "then": [
+                              {
+                                "do": [
+                                  {
+                                    "cond": {
+                                      "$ne": [
+                                        {
+                                          "$var": "next_file"
+                                        },
+                                        ""
+                                      ]
+                                    },
+                                    "else": [
+                                      {
+                                        "op": "set",
+                                        "path": "$session/score.u32",
+                                        "value": {
+                                          "$add": [
+                                            {
+                                              "$get": "$session/score.u32"
+                                            },
+                                            200
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "op": "set",
+                                        "path": "$session/game_won.bool",
+                                        "value": true
+                                      },
+                                      {
+                                        "op": "set",
+                                        "path": "$session/status.str",
+                                        "value": "All levels conquered! The mouse has a full pantry!"
+                                      }
+                                    ],
+                                    "op": "if",
+                                    "then": [
+                                      {
+                                        "op": "set",
+                                        "path": "$session/score.u32",
+                                        "value": {
+                                          "$add": [
+                                            {
+                                              "$get": "$session/score.u32"
+                                            },
+                                            100
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "op": "set",
+                                        "path": "$session/level_file.str",
+                                        "value": {
+                                          "$var": "next_file"
+                                        }
+                                      },
+                                      {
+                                        "op": "set",
+                                        "path": "$session/level_dir.str",
+                                        "value": {
+                                          "$var": "next_dir"
+                                        }
+                                      },
+                                      {
+                                        "op": "set",
+                                        "path": "$session/level_index.u8",
+                                        "value": {
+                                          "$add": [
+                                            {
+                                              "$get": "$session/level_index.u8"
+                                            },
+                                            1
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "op": "set",
+                                        "path": "$session/collected_nuts.list",
+                                        "value": []
+                                      },
+                                      {
+                                        "op": "set",
+                                        "path": "$session/collected_seeds.list",
+                                        "value": []
+                                      },
+                                      {
+                                        "do": [
+                                          {
+                                            "op": "set",
+                                            "path": "$session/{$session/level_dir.str}/mouse.x.u8",
+                                            "value": {
+                                              "$index": [
+                                                {
+                                                  "$index": [
+                                                    {
+                                                      "$var": "next_lvl"
+                                                    },
+                                                    "start"
+                                                  ]
+                                                },
+                                                0
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "op": "set",
+                                            "path": "$session/{$session/level_dir.str}/mouse.y.u8",
+                                            "value": {
+                                              "$index": [
+                                                {
+                                                  "$index": [
+                                                    {
+                                                      "$var": "next_lvl"
+                                                    },
+                                                    "start"
+                                                  ]
+                                                },
+                                                1
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "op": "set",
+                                            "path": "$session/status.str",
+                                            "value": {
+                                              "$concat": [
+                                                "Level cleared! (+100) Entered ",
+                                                {
+                                                  "$index": [
+                                                    {
+                                                      "$var": "next_lvl"
+                                                    },
+                                                    "title",
+                                                    "Next Level"
+                                                  ]
+                                                },
+                                                "!"
+                                              ]
+                                            }
+                                          }
+                                        ],
+                                        "op": "let",
+                                        "vars": [
+                                          {
+                                            "name": "next_lvl",
+                                            "value": {
+                                              "$get": "$app/Levels/{$session/level_file.str}"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ],
+                                "op": "let",
+                                "vars": [
+                                  {
+                                    "name": "next_file",
+                                    "value": {
+                                      "$index": [
+                                        {
+                                          "$var": "lvl"
+                                        },
+                                        "next_level",
+                                        ""
+                                      ]
+                                    }
+                                  },
+                                  {
+                                    "name": "next_dir",
+                                    "value": {
+                                      "$index": [
+                                        {
+                                          "$var": "lvl"
+                                        },
+                                        "next_level_dir",
+                                        ""
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "op": "let",
+                    "vars": [
+                      {
+                        "name": "left",
+                        "value": {
+                          "$add": [
+                            {
+                              "$sub": [
+                                {
+                                  "$len": {
+                                    "$index": [
+                                      {
+                                        "$var": "lvl"
+                                      },
+                                      "nuts"
+                                    ]
+                                  }
+                                },
+                                {
+                                  "$len": {
+                                    "$get": "$session/collected_nuts.list"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "$sub": [
+                                {
+                                  "$len": {
+                                    "$index": [
+                                      {
+                                        "$var": "lvl"
+                                      },
+                                      "seeds"
+                                    ]
+                                  }
+                                },
+                                {
+                                  "$len": {
+                                    "$get": "$session/collected_seeds.list"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "op": "let",
+            "vars": [
+              {
+                "name": "lvl",
+                "value": {
+                  "$get": "$app/Levels/{$session/level_file.str}"
+                }
+              },
+              {
+                "name": "mx",
+                "value": {
+                  "$get": "$session/{$session/level_dir.str}/mouse.x.u8"
+                }
+              },
+              {
+                "name": "my",
+                "value": {
+                  "$get": "$session/{$session/level_dir.str}/mouse.y.u8"
+                }
+              },
+              {
+                "name": "nx",
+                "value": {
+                  "$add": [
+                    {
+                      "$var": "mx"
+                    },
+                    {
+                      "$var": "dx"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "ny",
+                "value": {
+                  "$add": [
+                    {
+                      "$var": "my"
+                    },
+                    {
+                      "$var": "dy"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "pos",
+                "value": [
+                  {
+                    "$var": "nx"
+                  },
+                  {
+                    "$var": "ny"
+                  }
+                ]
+              },
+              {
+                "name": "tile",
+                "value": {
+                  "$grid_at": [
+                    {
+                      "$index": [
+                        {
+                          "$var": "lvl"
+                        },
+                        "grid"
+                      ]
+                    },
+                    {
+                      "$var": "nx"
+                    },
+                    {
+                      "$var": "ny"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "new_game": [
+      {
+        "op": "set",
+        "path": "$session/level_file.str",
+        "value": "Level0.dict"
+      },
+      {
+        "op": "set",
+        "path": "$session/level_dir.str",
+        "value": "level0"
+      },
+      {
+        "op": "set",
+        "path": "$session/level_index.u8",
+        "value": 0
+      },
+      {
+        "op": "set",
+        "path": "$session/score.u32",
+        "value": 0
+      },
+      {
+        "op": "set",
+        "path": "$session/steps.u32",
+        "value": 0
+      },
+      {
+        "op": "set",
+        "path": "$session/collected_nuts.list",
+        "value": []
+      },
+      {
+        "op": "set",
+        "path": "$session/collected_seeds.list",
+        "value": []
+      },
+      {
+        "op": "set",
+        "path": "$session/game_won.bool",
+        "value": false
+      },
+      {
+        "do": [
+          {
+            "op": "set",
+            "path": "$session/level0/mouse.x.u8",
+            "value": {
+              "$index": [
+                {
+                  "$index": [
+                    {
+                      "$var": "lvl"
+                    },
+                    "start"
+                  ]
+                },
+                0
+              ]
+            }
+          },
+          {
+            "op": "set",
+            "path": "$session/level0/mouse.y.u8",
+            "value": {
+              "$index": [
+                {
+                  "$index": [
+                    {
+                      "$var": "lvl"
+                    },
+                    "start"
+                  ]
+                },
+                1
+              ]
+            }
+          }
+        ],
+        "op": "let",
+        "vars": [
+          {
+            "name": "lvl",
+            "value": {
+              "$get": "$app/Levels/Level0.dict"
+            }
+          }
+        ]
+      },
+      {
+        "op": "set",
+        "path": "$session/status.str",
+        "value": "New game started! Collect all nuts and seeds."
+      }
+    ],
+    "reset_level": [
+      {
+        "do": [
+          {
+            "op": "set",
+            "path": "$session/{$session/level_dir.str}/mouse.x.u8",
+            "value": {
+              "$index": [
+                {
+                  "$index": [
+                    {
+                      "$var": "lvl"
+                    },
+                    "start"
+                  ]
+                },
+                0
+              ]
+            }
+          },
+          {
+            "op": "set",
+            "path": "$session/{$session/level_dir.str}/mouse.y.u8",
+            "value": {
+              "$index": [
+                {
+                  "$index": [
+                    {
+                      "$var": "lvl"
+                    },
+                    "start"
+                  ]
+                },
+                1
+              ]
+            }
+          },
+          {
+            "op": "set",
+            "path": "$session/collected_nuts.list",
+            "value": []
+          },
+          {
+            "op": "set",
+            "path": "$session/collected_seeds.list",
+            "value": []
+          },
+          {
+            "op": "set",
+            "path": "$session/game_won.bool",
+            "value": false
+          },
+          {
+            "op": "set",
+            "path": "$session/status.str",
+            "value": "Level reset \u2014 collect all nuts and seeds!"
+          }
+        ],
+        "op": "let",
+        "vars": [
+          {
+            "name": "lvl",
+            "value": {
+              "$get": "$app/Levels/{$session/level_file.str}"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "key_bindings": {
+    "A": {
+      "action": "move",
+      "args": {
+        "dx": -1,
+        "dy": 0
+      }
+    },
+    "D": {
+      "action": "move",
+      "args": {
+        "dx": 1,
+        "dy": 0
+      }
+    },
+    "Down": {
+      "action": "move",
+      "args": {
+        "dx": 0,
+        "dy": 1
+      }
+    },
+    "Left": {
+      "action": "move",
+      "args": {
+        "dx": -1,
+        "dy": 0
+      }
+    },
+    "R": "reset_level",
+    "Right": {
+      "action": "move",
+      "args": {
+        "dx": 1,
+        "dy": 0
+      }
+    },
+    "S": {
+      "action": "move",
+      "args": {
+        "dx": 0,
+        "dy": 1
+      }
+    },
+    "Up": {
+      "action": "move",
+      "args": {
+        "dx": 0,
+        "dy": -1
+      }
+    },
+    "W": {
+      "action": "move",
+      "args": {
+        "dx": 0,
+        "dy": -1
+      }
+    },
+    "a": {
+      "action": "move",
+      "args": {
+        "dx": -1,
+        "dy": 0
+      }
+    },
+    "d": {
+      "action": "move",
+      "args": {
+        "dx": 1,
+        "dy": 0
+      }
+    },
+    "r": "reset_level",
+    "s": {
+      "action": "move",
+      "args": {
+        "dx": 0,
+        "dy": 1
+      }
+    },
+    "w": {
+      "action": "move",
+      "args": {
+        "dx": 0,
+        "dy": -1
+      }
+    }
+  },
+  "projections": [
+    {
+      "target": "$session/level_title.str",
+      "value": {
+        "$index": [
+          {
+            "$get": "$app/Levels/{$session/level_file.str}"
+          },
+          "title",
+          "Level 1"
+        ]
+      }
+    },
+    {
+      "target": "$session/level_display.u8",
+      "value": {
+        "$add": [
+          {
+            "$get": "$session/level_index.u8"
+          },
+          1
+        ]
+      }
+    },
+    {
+      "target": "$session/items_remaining.u16",
+      "value": {
+        "$add": [
+          {
+            "$sub": [
+              {
+                "$len": {
+                  "$index": [
+                    {
+                      "$get": "$app/Levels/{$session/level_file.str}"
+                    },
+                    "nuts"
+                  ]
+                }
+              },
+              {
+                "$len": {
+                  "$get": "$session/collected_nuts.list"
+                }
+              }
+            ]
+          },
+          {
+            "$sub": [
+              {
+                "$len": {
+                  "$index": [
+                    {
+                      "$get": "$app/Levels/{$session/level_file.str}"
+                    },
+                    "seeds"
+                  ]
+                }
+              },
+              {
+                "$len": {
+                  "$get": "$session/collected_seeds.list"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "target": "$session/draw.list",
+      "value": {
+        "$grid_scene": {
+          "bg": "#161320",
+          "entities": [
+            {
+              "shapes": [
+                {
+                  "stroke": "#f29cb8",
+                  "stroke_width": 0.07,
+                  "type": "line",
+                  "x1": 0.14,
+                  "x2": 0.3,
+                  "y1": 0.72,
+                  "y2": 0.62
+                },
+                {
+                  "cx": 0.34,
+                  "cy": 0.28,
+                  "fill": "#a5a0b8",
+                  "r": 0.16,
+                  "type": "circle"
+                },
+                {
+                  "cx": 0.66,
+                  "cy": 0.28,
+                  "fill": "#a5a0b8",
+                  "r": 0.16,
+                  "type": "circle"
+                },
+                {
+                  "cx": 0.34,
+                  "cy": 0.28,
+                  "fill": "#f29cb8",
+                  "r": 0.09,
+                  "type": "circle"
+                },
+                {
+                  "cx": 0.66,
+                  "cy": 0.28,
+                  "fill": "#f29cb8",
+                  "r": 0.09,
+                  "type": "circle"
+                },
+                {
+                  "cx": 0.5,
+                  "cy": 0.54,
+                  "fill": "#d5d1e3",
+                  "r": 0.28,
+                  "stroke": "#7f7996",
+                  "stroke_width": 0.04,
+                  "type": "circle"
+                },
+                {
+                  "cx": 0.41,
+                  "cy": 0.48,
+                  "fill": "#1a1726",
+                  "r": 0.05,
+                  "type": "circle"
+                },
+                {
+                  "cx": 0.59,
+                  "cy": 0.48,
+                  "fill": "#1a1726",
+                  "r": 0.05,
+                  "type": "circle"
+                },
+                {
+                  "cx": 0.5,
+                  "cy": 0.62,
+                  "fill": "#f66151",
+                  "r": 0.06,
+                  "type": "circle"
+                },
+                {
+                  "stroke": "#6e6885",
+                  "stroke_width": 0.03,
+                  "type": "line",
+                  "x1": 0.24,
+                  "x2": 0.42,
+                  "y1": 0.6,
+                  "y2": 0.62
+                },
+                {
+                  "stroke": "#6e6885",
+                  "stroke_width": 0.03,
+                  "type": "line",
+                  "x1": 0.58,
+                  "x2": 0.76,
+                  "y1": 0.62,
+                  "y2": 0.6
+                }
+              ],
+              "x": {
+                "$get": "$session/{$session/level_dir.str}/mouse.x.u8"
+              },
+              "y": {
+                "$get": "$session/{$session/level_dir.str}/mouse.y.u8"
+              }
+            }
+          ],
+          "grid": {
+            "$index": [
+              {
+                "$get": "$app/Levels/{$session/level_file.str}"
+              },
+              "grid"
+            ]
+          },
+          "logical_height": 460,
+          "logical_width": 660,
+          "markers": [
+            {
+              "coord": {
+                "$index": [
+                  {
+                    "$get": "$app/Levels/{$session/level_file.str}"
+                  },
+                  "exit"
+                ]
+              },
+              "shapes": [
+                {
+                  "fill": "#3b2f4a",
+                  "h": 0.76,
+                  "radius": 0.18,
+                  "stroke": "#e5a50a",
+                  "stroke_width": 0.07,
+                  "type": "rect",
+                  "w": 0.76,
+                  "x": 0.12,
+                  "y": 0.12
+                },
+                {
+                  "fill": "#e5a50a",
+                  "h": 0.3,
+                  "radius": 0.06,
+                  "type": "rect",
+                  "w": 0.36,
+                  "x": 0.32,
+                  "y": 0.44
+                },
+                {
+                  "cx": 0.5,
+                  "cy": 0.38,
+                  "r": 0.13,
+                  "stroke": "#e5a50a",
+                  "stroke_width": 0.06,
+                  "type": "circle"
+                }
+              ],
+              "when": {
+                "$gt": [
+                  {
+                    "$get": "$session/items_remaining.u16"
+                  },
+                  0
+                ]
+              }
+            },
+            {
+              "coord": {
+                "$index": [
+                  {
+                    "$get": "$app/Levels/{$session/level_file.str}"
+                  },
+                  "exit"
+                ]
+              },
+              "shapes": [
+                {
+                  "fill": "#26a269",
+                  "h": 0.84,
+                  "radius": 0.2,
+                  "stroke": "#8ff0a4",
+                  "stroke_width": 0.08,
+                  "type": "rect",
+                  "w": 0.84,
+                  "x": 0.08,
+                  "y": 0.08
+                },
+                {
+                  "cx": 0.5,
+                  "cy": 0.5,
+                  "fill": "#8ff0a4",
+                  "r": 0.22,
+                  "type": "circle"
+                }
+              ],
+              "when": {
+                "$eq": [
+                  {
+                    "$get": "$session/items_remaining.u16"
+                  },
+                  0
+                ]
+              }
+            },
+            {
+              "coords": {
+                "$index": [
+                  {
+                    "$get": "$app/Levels/{$session/level_file.str}"
+                  },
+                  "nuts"
+                ]
+              },
+              "exclude": {
+                "$get": "$session/collected_nuts.list"
+              },
+              "shapes": [
+                {
+                  "cx": 0.5,
+                  "cy": 0.58,
+                  "fill": "#c67628",
+                  "rx": 0.23,
+                  "ry": 0.25,
+                  "stroke": "#f3b562",
+                  "stroke_width": 0.03,
+                  "type": "ellipse"
+                },
+                {
+                  "cx": 0.5,
+                  "cy": 0.36,
+                  "fill": "#6e3b17",
+                  "rx": 0.27,
+                  "ry": 0.12,
+                  "type": "ellipse"
+                },
+                {
+                  "stroke": "#6e3b17",
+                  "stroke_width": 0.07,
+                  "type": "line",
+                  "x1": 0.5,
+                  "x2": 0.54,
+                  "y1": 0.16,
+                  "y2": 0.28
+                }
+              ]
+            },
+            {
+              "coords": {
+                "$index": [
+                  {
+                    "$get": "$app/Levels/{$session/level_file.str}"
+                  },
+                  "seeds"
+                ]
+              },
+              "exclude": {
+                "$get": "$session/collected_seeds.list"
+              },
+              "shapes": [
+                {
+                  "cx": 0.5,
+                  "cy": 0.52,
+                  "fill": "#f5c211",
+                  "rx": 0.16,
+                  "ry": 0.24,
+                  "stroke": "#865e00",
+                  "stroke_width": 0.04,
+                  "type": "ellipse"
+                },
+                {
+                  "stroke": "#fff6bf",
+                  "stroke_width": 0.05,
+                  "type": "line",
+                  "x1": 0.5,
+                  "x2": 0.5,
+                  "y1": 0.35,
+                  "y2": 0.69
+                }
+              ]
+            }
+          ],
+          "padding": 18,
+          "tile_styles": {
+            "#": {
+              "fill": "#322b48",
+              "inset": 0.05,
+              "radius_ratio": 0.18,
+              "stroke": "#4b416a",
+              "stroke_width": 1.2
+            },
+            ".": {
+              "fill": "#1e1a2e",
+              "inset": 0.02,
+              "radius_ratio": 0.1
+            }
+          }
+        }
+      }
+    }
+  ],
+  "session_defaults": {
+    "$session/collected_nuts.list": [],
+    "$session/collected_seeds.list": [],
+    "$session/game_won.bool": false,
+    "$session/level_dir.str": "level0",
+    "$session/level_file.str": "Level0.dict",
+    "$session/level_index.u8": 0,
+    "$session/pid.u32": 0,
+    "$session/score.u32": 0,
+    "$session/status.str": "Collect all nuts and seeds to unlock the exit!",
+    "$session/steps.u32": 0,
+    "$session/{$session/level_dir.str}/mouse.x.u8": {
+      "$index": [
+        {
+          "$index": [
+            {
+              "$get": "$app/Levels/{$session/level_file.str}"
+            },
+            "start"
+          ]
+        },
+        0
+      ]
+    },
+    "$session/{$session/level_dir.str}/mouse.y.u8": {
+      "$index": [
+        {
+          "$index": [
+            {
+              "$get": "$app/Levels/{$session/level_file.str}"
+            },
+            "start"
+          ]
+        },
+        1
+      ]
+    }
+  }
+}

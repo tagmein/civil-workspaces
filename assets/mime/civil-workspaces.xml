@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="text/x-civil-bool">
+    <comment>Civil Boolean Value</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.bool"/>
+  </mime-type>
+  <mime-type type="text/x-civil-i8">
+    <comment>Civil 8-bit Signed Integer</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.i8"/>
+  </mime-type>
+  <mime-type type="text/x-civil-i16">
+    <comment>Civil 16-bit Signed Integer</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.i16"/>
+  </mime-type>
+  <mime-type type="text/x-civil-i32">
+    <comment>Civil 32-bit Signed Integer</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.i32"/>
+  </mime-type>
+  <mime-type type="text/x-civil-i64">
+    <comment>Civil 64-bit Signed Integer</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.i64"/>
+  </mime-type>
+  <mime-type type="text/x-civil-i128">
+    <comment>Civil 128-bit Signed Integer</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.i128"/>
+  </mime-type>
+  <mime-type type="text/x-civil-u8">
+    <comment>Civil 8-bit Unsigned Integer</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.u8"/>
+  </mime-type>
+  <mime-type type="text/x-civil-u16">
+    <comment>Civil 16-bit Unsigned Integer</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.u16"/>
+  </mime-type>
+  <mime-type type="text/x-civil-u32">
+    <comment>Civil 32-bit Unsigned Integer</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.u32"/>
+  </mime-type>
+  <mime-type type="text/x-civil-u64">
+    <comment>Civil 64-bit Unsigned Integer</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.u64"/>
+  </mime-type>
+  <mime-type type="text/x-civil-u128">
+    <comment>Civil 128-bit Unsigned Integer</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.u128"/>
+  </mime-type>
+  <mime-type type="text/x-civil-f32">
+    <comment>Civil 32-bit Float</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.f32"/>
+  </mime-type>
+  <mime-type type="text/x-civil-f64">
+    <comment>Civil 64-bit Float</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.f64"/>
+  </mime-type>
+  <mime-type type="text/x-civil-dec">
+    <comment>Civil Exact Decimal</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.dec"/>
+  </mime-type>
+  <mime-type type="text/x-civil-str">
+    <comment>Civil UTF-8 String</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.str"/>
+  </mime-type>
+  <mime-type type="application/x-civil-bytes">
+    <comment>Civil Raw Bytes</comment>
+    <sub-class-of type="application/octet-stream"/>
+    <glob pattern="*.bytes"/>
+  </mime-type>
+  <mime-type type="text/x-civil-date">
+    <comment>Civil ISO-8601 Date</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.date"/>
+  </mime-type>
+  <mime-type type="text/x-civil-time">
+    <comment>Civil ISO-8601 Time</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.time"/>
+  </mime-type>
+  <mime-type type="text/x-civil-datetime">
+    <comment>Civil ISO-8601 DateTime</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.datetime"/>
+  </mime-type>
+  <mime-type type="text/x-civil-duration">
+    <comment>Civil ISO-8601 Duration</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.duration"/>
+  </mime-type>
+  <mime-type type="text/x-civil-uuid">
+    <comment>Civil UUID</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.uuid"/>
+  </mime-type>
+  <mime-type type="text/x-civil-uri">
+    <comment>Civil URI</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.uri"/>
+  </mime-type>
+  <mime-type type="text/x-civil-path">
+    <comment>Civil POSIX Path</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.path"/>
+  </mime-type>
+  <mime-type type="application/x-civil-list">
+    <comment>Civil Typed List</comment>
+    <sub-class-of type="application/json"/>
+    <glob pattern="*.list"/>
+  </mime-type>
+  <mime-type type="application/x-civil-dict">
+    <comment>Civil Dictionary</comment>
+    <sub-class-of type="application/json"/>
+    <glob pattern="*.dict"/>
+  </mime-type>
+  <mime-type type="application/x-civil-set">
+    <comment>Civil Set</comment>
+    <sub-class-of type="application/json"/>
+    <glob pattern="*.set"/>
+  </mime-type>
+  <mime-type type="application/x-civil-record">
+    <comment>Civil Structured Record</comment>
+    <sub-class-of type="application/json"/>
+    <glob pattern="*.record"/>
+  </mime-type>
+  <mime-type type="application/x-civil-ref">
+    <comment>Civil Workspace Reference</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.ref"/>
+  </mime-type>
+  <mime-type type="text/x-civil-mount">
+    <comment>Civil Workspace Mount Definition</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.mount"/>
+  </mime-type>
+  <mime-type type="application/x-civil-app">
+    <comment>Civil Workspace Application</comment>
+    <icon name="civil-workspaces"/>
+    <generic-icon name="civil-workspaces"/>
+    <glob weight="80" pattern="*.cwapp"/>
+  </mime-type>
+</mime-info>

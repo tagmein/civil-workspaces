@@ -1,0 +1,15 @@
+[Unit]
+Description=Civil Workspaces Multi-Workspace FUSE3 Daemon
+Documentation=https://github.com/tagmein/civil-workspaces
+After=graphical-session-pre.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/civil-workspacesd
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=15
+KillSignal=SIGTERM
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,1 @@
+Victory! Final score: {$session/score.u32} in {$session/steps.u32} steps!

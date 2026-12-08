@@ -1,0 +1,8 @@
+{
+  "$eq": [
+    {
+      "$get": "$session/game_won.bool"
+    },
+    true
+  ]
+}

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "civil-workspaces"
+version = "0.1.0"
+description = "Fedora-friendly multi-workspace FUSE3 framework with pure Civil-format file storage and GNOME Shell top bar integration"
+readme = "SPEC.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Civil Workspaces" }]
+
+[project.scripts]
+civil-workspacesd = "civil_workspaces.daemon:main"
+cws = "civil_workspaces.cli:main"
+civil-workspace-inspector = "civil_workspaces.inspector:main"
+civil-launcher = "civil_workspaces.launcher:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

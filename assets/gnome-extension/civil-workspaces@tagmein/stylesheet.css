@@ -1,0 +1,27 @@
+.civil-panel-icon {
+    icon-size: 18px;
+}
+
+.civil-ws-row {
+    spacing: 8px;
+}
+
+.civil-ws-badge-mounted {
+    color: #57e389;
+    font-weight: bold;
+}
+
+.civil-ws-badge-unmounted {
+    color: #9a9996;
+}
+
+.civil-ws-conflict {
+    color: #f6d32d;
+    font-size: 0.85em;
+    font-weight: bold;
+}
+
+.civil-ws-action-btn {
+    padding: 2px 6px;
+    border-radius: 6px;
+}

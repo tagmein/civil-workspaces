@@ -1,0 +1,112 @@
+{
+  "actions": {
+    "add_task": [
+      {
+        "do": [
+          {
+            "cond": {
+              "$ne": [
+                {
+                  "$var": "clean"
+                },
+                ""
+              ]
+            },
+            "op": "if",
+            "then": [
+              {
+                "files": {
+                  "created.date": {
+                    "$today": true
+                  },
+                  "done.bool": false,
+                  "title.str": {
+                    "$var": "clean"
+                  }
+                },
+                "op": "create_item_folder",
+                "parent": "$app/Items",
+                "prefix": "task"
+              },
+              {
+                "op": "set",
+                "path": "$app/draft.str",
+                "value": ""
+              }
+            ]
+          }
+        ],
+        "op": "let",
+        "vars": [
+          {
+            "name": "clean",
+            "value": {
+              "$trim": {
+                "$get": "$app/draft.str"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "clear_completed": [
+      {
+        "op": "delete_where",
+        "parent": "$app/Items",
+        "where": {
+          "$get": "$item/done.bool"
+        }
+      }
+    ],
+    "delete_task": [
+      {
+        "op": "delete_path",
+        "path": "$item"
+      }
+    ]
+  },
+  "defaults": {
+    "$app/draft.str": ""
+  },
+  "projections": [
+    {
+      "target": "$app/total_count.u16",
+      "value": {
+        "$count_items": {
+          "parent": "$app/Items"
+        }
+      }
+    },
+    {
+      "target": "$app/done_count.u16",
+      "value": {
+        "$count_items": {
+          "parent": "$app/Items",
+          "where": {
+            "$get": "$item/done.bool"
+          }
+        }
+      }
+    },
+    {
+      "target": "$app/remaining_count.u16",
+      "value": {
+        "$sub": [
+          {
+            "$count_items": {
+              "parent": "$app/Items"
+            }
+          },
+          {
+            "$count_items": {
+              "parent": "$app/Items",
+              "where": {
+                "$get": "$item/done.bool"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

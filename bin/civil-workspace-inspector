@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+import os
+import sys
+
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+SRC_DIR = os.path.join(REPO_ROOT, "src")
+if SRC_DIR not in sys.path:
+    sys.path.insert(0, SRC_DIR)
+
+from civil_workspaces.inspector import main
+
+if __name__ == "__main__":
+    raise SystemExit(main())

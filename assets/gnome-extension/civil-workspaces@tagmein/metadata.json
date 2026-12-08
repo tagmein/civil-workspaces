@@ -1,0 +1,12 @@
+{
+  "name": "Civil Workspaces",
+  "description": "Civil icon in the Fedora top bar with a live dropdown of ~/Workspaces/<name> and one-click launch in Files.",
+  "uuid": "civil-workspaces@tagmein",
+  "shell-version": [
+    "49",
+    "50",
+    "51"
+  ],
+  "version": 1,
+  "url": "https://github.com/tagmein/civil-workspaces"
+}

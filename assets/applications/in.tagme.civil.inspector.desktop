@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Civil Workspace Inspector
+GenericName=Typed Value Inspector & Workspace Manager
+Comment=Inspect and edit Civil Workspaces typed files, mounts, and conflicts
+Exec=civil-workspace-inspector %F
+Icon=civil-workspaces
+Terminal=false
+Categories=Utility;FileTools;
+StartupNotify=true
+MimeType=text/x-civil-bool;text/x-civil-i8;text/x-civil-i16;text/x-civil-i32;text/x-civil-i64;text/x-civil-i128;text/x-civil-u8;text/x-civil-u16;text/x-civil-u32;text/x-civil-u64;text/x-civil-u128;text/x-civil-f32;text/x-civil-f64;text/x-civil-dec;text/x-civil-str;application/x-civil-bytes;text/x-civil-date;text/x-civil-time;text/x-civil-datetime;text/x-civil-duration;text/x-civil-uuid;text/x-civil-uri;text/x-civil-path;application/x-civil-list;application/x-civil-dict;application/x-civil-set;application/x-civil-record;application/x-civil-ref;text/x-civil-mount;
