@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+usage() {
+    cat <<'EOF'
+Usage: ./scripts/install [OPTIONS]
+
+Install Civil Workspaces desktop integration into ~/.local and ~/.config/systemd/user,
+enable the systemd user service and GNOME Shell extension, and verify mounts.
+
+Options:
+  --install-deps     Install required Fedora 45+ RPM packages via sudo dnf
+  --no-templates     Skip installing ~/Templates/Civil/ New Document templates
+  --reload-nautilus  Run 'nautilus -q' after install to reload Files right-click menus
+  -h, --help         Show this help message and exit
+EOF
+}
+
+install_deps=false
+no_templates=false
+reload_nautilus=false
+
+while (($# > 0)); do
+    case "$1" in
+        --install-deps)
+            install_deps=true
+            ;;
+        --no-templates)
+            no_templates=true
+            ;;
+        --reload-nautilus)
+            reload_nautilus=true
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            echo "Unknown option: $1" >&2
+            usage >&2
+            exit 1
+            ;;
+    esac
+    shift
+done
+
+FEDORA_PKGS=(
+    python3
+    python3-gobject
+    python3-cairo
+    python3-pyinotify
+    gtk4
+    libadwaita
+    fuse3
+    nautilus-python
+    shared-mime-info
+    desktop-file-utils
+)
+
+if $install_deps; then
+    echo "Installing Fedora dependencies via dnf..."
+    sudo dnf install -y "${FEDORA_PKGS[@]}"
+fi
+
+missing=()
+if ! command -v python3 >/dev/null 2>&1; then
+    missing+=("python3")
+elif ! python3 -c "import gi, cairo, pyinotify" >/dev/null 2>&1; then
+    missing+=("python3-gobject / python3-cairo / python3-pyinotify")
+fi
+if ! command -v fusermount3 >/dev/null 2>&1; then
+    missing+=("fuse3")
+fi
+
+if ((${#missing[@]} > 0)); then
+    echo "Missing required runtime dependencies: ${missing[*]}" >&2
+    echo "Install them on Fedora 45+ with:" >&2
+    echo "  sudo dnf install -y ${FEDORA_PKGS[*]}" >&2
+    echo "Or run: ./scripts/install --install-deps" >&2
+    exit 1
+fi
+
+install_args=(install-desktop --enable-service --enable-extension)
+if $no_templates; then
+    install_args+=(--no-templates)
+fi
+
+"$REPO_ROOT/bin/cws" "${install_args[@]}"
+
+if command -v systemctl >/dev/null 2>&1; then
+    systemctl --user daemon-reload
+    systemctl --user restart civil-workspaces.service
+fi
+
+if $reload_nautilus; then
+    if command -v nautilus >/dev/null 2>&1; then
+        nautilus -q || true
+    fi
+else
+    echo "Tip: run 'nautilus -q' (or pass --reload-nautilus) to reload GNOME Files right-click menus."
+fi
+
+if [[ ":${PATH}:" != *":${HOME}/.local/bin:"* ]]; then
+    echo "Note: add '${HOME}/.local/bin' to your PATH to invoke 'cws' from any shell."
+fi
+
+"$REPO_ROOT/bin/cws" status

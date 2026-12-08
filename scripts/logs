@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+    cat <<'EOF'
+Usage: ./scripts/logs [OPTIONS | JOURNALCTL_ARGS...]
+
+Show journal logs for civil-workspaces.service (follows live output by default).
+
+Options:
+  --no-follow  Print the last 100 log lines and exit instead of following
+  -h, --help   Show this help message and exit
+
+Any other arguments are passed directly to 'journalctl --user -u civil-workspaces.service'.
+EOF
+}
+
+if (($# == 0)); then
+    exec journalctl --user -u civil-workspaces.service -n 100 -f
+fi
+
+if (($# == 1)); then
+    case "$1" in
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        --no-follow)
+            exec journalctl --user -u civil-workspaces.service -n 100 --no-pager
+            ;;
+    esac
+fi
+
+exec journalctl --user -u civil-workspaces.service "$@"

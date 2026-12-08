@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+usage() {
+    cat <<'EOF'
+Usage: ./scripts/status
+
+Display civil-workspaces.service state, GNOME extension status, and workspace mounts.
+EOF
+}
+
+if (($# > 0)); then
+    case "$1" in
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            echo "Unknown option: $1" >&2
+            usage >&2
+            exit 1
+            ;;
+    esac
+fi
+
+if command -v systemctl >/dev/null 2>&1; then
+    active="$(systemctl --user is-active civil-workspaces.service 2>/dev/null || true)"
+    enabled="$(systemctl --user is-enabled civil-workspaces.service 2>/dev/null || true)"
+    echo "Service   : civil-workspaces.service (active=${active:-unknown}, enabled=${enabled:-unknown})"
+fi
+
+if command -v gnome-extensions >/dev/null 2>&1; then
+    ext_state="$(gnome-extensions info civil-workspaces@tagmein 2>/dev/null | awk -F': ' '/^  State:/{print $2}' || true)"
+    echo "Extension : civil-workspaces@tagmein (${ext_state:-not installed})"
+fi
+
+echo ""
+"$REPO_ROOT/bin/cws" status

@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+usage() {
+    cat <<'EOF'
+Usage: ./scripts/start
+
+Start civil-workspaces.service and display workspace mount status.
+EOF
+}
+
+if (($# > 0)); then
+    case "$1" in
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            echo "Unknown option: $1" >&2
+            usage >&2
+            exit 1
+            ;;
+    esac
+fi
+
+systemctl --user daemon-reload
+systemctl --user start civil-workspaces.service
+"$REPO_ROOT/bin/cws" status

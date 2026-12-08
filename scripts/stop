@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+    cat <<'EOF'
+Usage: ./scripts/stop
+
+Stop civil-workspaces.service and cleanly unmount all active workspaces.
+EOF
+}
+
+if (($# > 0)); then
+    case "$1" in
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            echo "Unknown option: $1" >&2
+            usage >&2
+            exit 1
+            ;;
+    esac
+fi
+
+systemctl --user stop civil-workspaces.service
+state="$(systemctl --user is-active civil-workspaces.service 2>/dev/null || true)"
+echo "civil-workspaces.service: ${state}"

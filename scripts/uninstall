@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+usage() {
+    cat <<'EOF'
+Usage: ./scripts/uninstall [--home DIR]
+
+Stop/disable civil-workspaces.service, disable the GNOME Shell extension,
+and remove Civil Workspaces user desktop integration files from ~/.local and ~/.config.
+Workspace data under ~/Workspaces is preserved.
+
+Options:
+  --home DIR  Target a custom home directory instead of ~
+  -h, --help  Show this help message and exit
+EOF
+}
+
+has_home=false
+for arg in "$@"; do
+    case "$arg" in
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        --home|--home=*)
+            has_home=true
+            ;;
+    esac
+done
+
+"$REPO_ROOT/bin/cws" uninstall-desktop "$@"
+
+if ! $has_home; then
+    if command -v systemctl >/dev/null 2>&1; then
+        systemctl --user daemon-reload || true
+    fi
+    if command -v update-mime-database >/dev/null 2>&1 && [[ -d "${HOME}/.local/share/mime" ]]; then
+        update-mime-database "${HOME}/.local/share/mime" || true
+    fi
+    if command -v update-desktop-database >/dev/null 2>&1 && [[ -d "${HOME}/.local/share/applications" ]]; then
+        update-desktop-database "${HOME}/.local/share/applications" || true
+    fi
+fi
+
+echo "Civil Workspaces desktop integration removed. Workspace folders under ~/Workspaces were preserved."

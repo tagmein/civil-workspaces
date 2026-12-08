@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+usage() {
+    cat <<'EOF'
+Usage: ./scripts/restart [OPTIONS]
+
+Reload systemd user units, restart civil-workspaces.service, and show mount status.
+
+Options:
+  --extension  Disable and re-enable the civil-workspaces@tagmein GNOME Shell extension
+  --nautilus   Quit background Nautilus ('nautilus -q') so Files reloads its extension
+  -h, --help   Show this help message and exit
+EOF
+}
+
+reload_extension=false
+reload_nautilus=false
+
+while (($# > 0)); do
+    case "$1" in
+        --extension)
+            reload_extension=true
+            ;;
+        --nautilus)
+            reload_nautilus=true
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            echo "Unknown option: $1" >&2
+            usage >&2
+            exit 1
+            ;;
+    esac
+    shift
+done
+
+systemctl --user daemon-reload
+systemctl --user restart civil-workspaces.service
+
+state="$(systemctl --user is-active civil-workspaces.service || true)"
+echo "civil-workspaces.service: ${state}"
+
+if $reload_extension && command -v gnome-extensions >/dev/null 2>&1; then
+    gnome-extensions disable civil-workspaces@tagmein || true
+    gnome-extensions enable civil-workspaces@tagmein || true
+fi
+
+if $reload_nautilus && command -v nautilus >/dev/null 2>&1; then
+    nautilus -q || true
+fi
+
+"$REPO_ROOT/bin/cws" status

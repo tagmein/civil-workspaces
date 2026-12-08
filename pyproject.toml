@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "civil-workspaces"
 version = "0.1.0"
 description = "Fedora-friendly multi-workspace FUSE3 framework with pure Civil-format file storage and GNOME Shell top bar integration"
-readme = "SPEC.md"
+readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "Civil Workspaces" }]

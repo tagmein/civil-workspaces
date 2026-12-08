@@ -102,6 +102,7 @@ class CivilIndicator extends PanelMenu.Button {
         this._workspacesRoot = GLib.build_filenamev([GLib.get_home_dir(), 'Workspaces']);
         this._proxy = null;
         this._signalId = 0;
+        this._ownerSignalId = 0;
         this._rootMonitor = null;
         this._monitorSignalId = 0;
 
@@ -197,6 +198,9 @@ class CivilIndicator extends PanelMenu.Button {
                 (_proxy, err) => {
                     if (err)
                         return;
+                    this._ownerSignalId = this._proxy.connect('notify::g-name-owner', () => {
+                        this._refresh();
+                    });
                     this._signalId = this._proxy.connectSignal('WorkspacesChanged', () => {
                         this._refresh();
                     });
@@ -312,6 +316,14 @@ class CivilIndicator extends PanelMenu.Button {
             }
             this._rootMonitor.cancel();
             this._rootMonitor = null;
+        }
+        if (this._proxy && this._ownerSignalId) {
+            try {
+                this._proxy.disconnect(this._ownerSignalId);
+            } catch (_e) {
+                // ignore
+            }
+            this._ownerSignalId = 0;
         }
         if (this._proxy && this._signalId) {
             try {

@@ -186,6 +186,17 @@ def install_desktop_integration(
         fh.write(svc_text)
     installed["files"].append(svc_dst)
 
+    # 2b. D-Bus session activation service
+    dbus_dir = os.path.join(home, ".local", "share", "dbus-1", "services")
+    os.makedirs(dbus_dir, exist_ok=True)
+    dbus_dst = os.path.join(dbus_dir, "in.tagme.civil.workspaces1.service")
+    with open(os.path.join(assets, "dbus", "in.tagme.civil.workspaces1.service"), encoding="utf-8") as fh:
+        dbus_text = fh.read()
+    dbus_text = dbus_text.replace("__CIVIL_DAEMON_BIN__", os.path.join(local_bin, "civil-workspacesd"))
+    with open(dbus_dst, "w", encoding="utf-8") as fh:
+        fh.write(dbus_text)
+    installed["files"].append(dbus_dst)
+
     # 3. XDG MIME package
     mime_pkg_dir = os.path.join(home, ".local", "share", "mime", "packages")
     os.makedirs(mime_pkg_dir, exist_ok=True)
@@ -305,6 +316,7 @@ def uninstall_desktop_integration(*, home_dir: str | None = None) -> dict[str, A
         os.path.join(home, ".local", "bin", "civil-workspace-inspector"),
         os.path.join(home, ".local", "bin", "civil-launcher"),
         os.path.join(home, ".config", "systemd", "user", "civil-workspaces.service"),
+        os.path.join(home, ".local", "share", "dbus-1", "services", "in.tagme.civil.workspaces1.service"),
         os.path.join(home, ".local", "share", "mime", "packages", "civil-workspaces.xml"),
         os.path.join(home, ".local", "share", "applications", "in.tagme.civil.inspector.desktop"),
         os.path.join(home, ".local", "share", "applications", "in.tagme.civil.launcher.desktop"),

@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=in.tagme.civil.workspaces1
+Exec=__CIVIL_DAEMON_BIN__
+SystemdService=civil-workspaces.service

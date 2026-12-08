@@ -88,6 +88,8 @@ class CivilDBusDaemon:
         self.connection: Gio.DBusConnection | None = None
         self._owner_id: int | None = None
         self._reg_id: int | None = None
+        self._shutting_down: bool = False
+        self._exit_code: int = 0
         self.loop = GLib.MainLoop()
         self.manager = WorkspaceManager(
             workspaces_root=workspaces_root,
@@ -122,7 +124,12 @@ class CivilDBusDaemon:
         log.info("Registered D-Bus service %s at %s", DBUS_NAME, DBUS_PATH)
 
     def _on_name_lost(self, _connection: Gio.DBusConnection | None, name: str) -> None:
-        log.warning("D-Bus name %s lost or unavailable; daemon continuing without D-Bus.", name)
+        if self.enable_dbus and not self._shutting_down:
+            log.warning("D-Bus name %s lost or unavailable; exiting for service restart.", name)
+            self._exit_code = 1
+            self.loop.quit()
+        else:
+            log.warning("D-Bus name %s lost or unavailable.", name)
 
     def _handle_method_call(
         self,
@@ -187,6 +194,7 @@ class CivilDBusDaemon:
 
     def _on_signal(self) -> bool:
         log.info("Shutting down civil-workspacesd cleanly...")
+        self._shutting_down = True
         self.loop.quit()
         return GLib.SOURCE_REMOVE
 
@@ -222,7 +230,7 @@ class CivilDBusDaemon:
                     Gio.bus_unown_name(self._owner_id)
                 except Exception:
                     pass
-        return 0
+        return self._exit_code
 
 
 def main(argv: list[str] | None = None) -> int:

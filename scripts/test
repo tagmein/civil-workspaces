@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+usage() {
+    cat <<'EOF'
+Usage: ./scripts/test [--headless | UNITTEST_ARGS...]
+
+Run the Civil Workspaces test suite.
+
+Options:
+  --headless  Run only non-FUSE unit tests (desktop, launcher, store, types)
+  -h, --help  Show this help message and exit
+
+With no arguments, discovers and runs all tests including live FUSE3 mount tests.
+Any other arguments are passed directly to 'python3 -m unittest'.
+EOF
+}
+
+cd "$REPO_ROOT"
+
+if (($# == 0)); then
+    PYTHONPATH="$REPO_ROOT/src" exec python3 -m unittest discover -s "$REPO_ROOT/tests" -v
+fi
+
+if (($# == 1)); then
+    case "$1" in
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        --headless)
+            PYTHONPATH="$REPO_ROOT/src" exec python3 -m unittest \
+                tests/test_desktop_bundle.py \
+                tests/test_launcher.py \
+                tests/test_store_pure_files.py \
+                tests/test_types.py \
+                -v
+            ;;
+    esac
+fi
+
+PYTHONPATH="$REPO_ROOT/src" exec python3 -m unittest "$@"

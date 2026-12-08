@@ -89,6 +89,14 @@ class TestDesktopBundle(unittest.TestCase):
                     os.path.join(fake_home, ".config", "systemd", "user", "civil-workspaces.service")
                 )
             )
+            dbus_svc = os.path.join(
+                fake_home, ".local", "share", "dbus-1", "services", "in.tagme.civil.workspaces1.service"
+            )
+            self.assertTrue(os.path.isfile(dbus_svc))
+            with open(dbus_svc, encoding="utf-8") as fh:
+                dbus_txt = fh.read()
+            self.assertIn("SystemdService=civil-workspaces.service", dbus_txt)
+            self.assertIn(os.path.join(fake_home, ".local", "bin", "civil-workspacesd"), dbus_txt)
             self.assertTrue(
                 os.path.isfile(
                     os.path.join(fake_home, ".local", "share", "mime", "packages", "civil-workspaces.xml")
@@ -141,7 +149,8 @@ class TestDesktopBundle(unittest.TestCase):
                 )
             )
             un = uninstall_desktop_integration(home_dir=fake_home)
-            self.assertGreaterEqual(len(un["removed"]), 8)
+            self.assertGreaterEqual(len(un["removed"]), 9)
+            self.assertFalse(os.path.exists(dbus_svc))
             self.assertFalse(os.path.exists(os.path.join(tmpl_dir, "Civil")))
             self.assertTrue(os.path.isfile(keep_tmpl))
 
@@ -223,6 +232,36 @@ class TestDesktopBundle(unittest.TestCase):
         self.assertIn("Workspaces Root", meta["debug_info"])
         root = ET.fromstring(f"<release>{meta['release_notes']}</release>")
         self.assertIsNotNone(root.find("ul"))
+
+    def test_helper_scripts_and_readme_present(self):
+        readme_path = os.path.join(self.repo_root, "README.md")
+        self.assertTrue(os.path.isfile(readme_path))
+        with open(readme_path, encoding="utf-8") as fh:
+            readme_txt = fh.read()
+        self.assertIn("Fedora 45", readme_txt)
+        self.assertIn("./scripts/install", readme_txt)
+
+        for name in ("install", "uninstall", "restart", "logs", "status", "start", "stop", "test"):
+            script_path = os.path.join(self.repo_root, "scripts", name)
+            self.assertTrue(os.path.isfile(script_path), f"Missing script: {script_path}")
+            self.assertTrue(os.access(script_path, os.X_OK), f"Script not executable: {script_path}")
+
+            syntax = subprocess.run(
+                ["bash", "-n", script_path],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+            )
+            self.assertEqual(syntax.returncode, 0, syntax.stderr)
+
+            help_res = subprocess.run(
+                [script_path, "--help"],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+            )
+            self.assertEqual(help_res.returncode, 0, help_res.stderr)
+            self.assertIn("Usage:", help_res.stdout)
 
 
 if __name__ == "__main__":
